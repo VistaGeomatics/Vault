@@ -426,9 +426,9 @@ form.addEventListener('submit',async event=>{
       form.hidden=true;
       const won=result.status==='winner';
       const strong=document.createElement('strong');
-      strong.textContent=won?'🏆 FIRST TO CRACK THE CODE — YOU WIN!':'✓ CODE CRACKED — YOU’RE IN THE PRIZE DRAW!';
+      strong.textContent=won?'🏆 FIRST TO CRACK THE CODE — YOU WIN!':'✓ CODE CRACKED';
       const detail=document.createElement('span');
-      detail.textContent=won?name+' • Congratulations! You claimed the first-place prize.':name+' • The first-place prize has been claimed, but your correct entry has been recorded for the runner-up prize draw.';
+      detail.textContent=won?name+' • Congratulations! You claimed the first-place prize.':name+' • Thanks for taking part! Another employee cracked the code first.';
       const banner=$('result-banner');
       banner.replaceChildren(strong,detail);
       playClip('correct-audio');
