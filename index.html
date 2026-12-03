@@ -113,6 +113,7 @@
       inset: 0;
       display: grid;
       place-items: center;
+      isolation: isolate;
       overflow: hidden;
       border: clamp(3px, .65vw, 12px) ridge #8d6745;
       border-radius: 2%;
@@ -130,10 +131,7 @@
       content: "";
     }
     .gift-card {
-      position: relative;
-      z-index: 1;
-      width: 36%;
-      margin-left: 14%;
+      width: clamp(62px, 16dvh, 145px);
       aspect-ratio: 327 / 209;
       border-radius: 5%;
       background: #171411 var(--gift-card) 57% 49% / 140% 165% no-repeat;
@@ -144,6 +142,7 @@
     }
     .safe-door {
       position: absolute;
+      z-index: 2;
       inset: 0;
       transform-origin: left center;
       transform-style: preserve-3d;
@@ -165,7 +164,7 @@
       box-shadow: inset 0 0 2vw #000, 4px 4px 14px #0009;
       transform: rotateY(180deg);
     }
-    .has-winner .keypad { visibility: hidden; }
+    .has-open-safe .keypad { visibility: hidden; }
     .safe-open .safe-door { transform: rotateY(-112deg); }
     .safe-open .gift-card { opacity: 1; transform: translateY(0) rotate(-8deg) scale(1); }
     .confetti {
@@ -326,10 +325,6 @@
     }
     .result h2 { margin: 0; color: #ffdb8b; font: 700 clamp(23px, 3vw, 34px)/1.15 Georgia, serif; }
     .result p { margin: 4px 0 0; color: var(--muted); overflow-wrap: anywhere; }
-    .has-winner .result {
-      border-color: #b78b4b;
-      background: radial-gradient(ellipse at 19% 0%, #4b2e1a, transparent 67%), #21180f;
-    }
     .attendance {
       display: inline-grid;
       min-height: 48px;
@@ -345,6 +340,28 @@
       text-transform: uppercase;
     }
     .attendance:hover { background: #d4f8d8; }
+
+    .safe-interior .result {
+      position: relative;
+      z-index: 1;
+      grid-area: 1 / 1;
+      display: flex;
+      width: min(100%, 960px);
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(7px, 1.25dvh, 14px);
+      padding: clamp(9px, 1.6dvh, 18px) clamp(12px, 3.5vw, 52px);
+      border: 0;
+      background: none;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: transform 400ms 420ms ease-out, opacity 330ms 420ms ease-out;
+    }
+    .safe-interior .result h2 { font-size: clamp(21px, 3.65dvh, 37px); }
+    .safe-interior .result p { color: var(--paper); }
+    .safe-interior .attendance { min-height: 44px; font-size: .86rem; }
+    .safe-open .safe-interior .result { opacity: 1; transform: translateY(0); pointer-events: auto; }
 
     @media (max-width: 1051px), (max-aspect-ratio: 4/3), (pointer: coarse) and (max-width: 1220px), (pointer: coarse) and (max-height: 812px) {
       .entry { grid-template-rows: auto auto 1fr; }
@@ -421,21 +438,44 @@
         text-shadow: none;
       }
       .unlock { border-color: #c39655; color: #ffdc8a; }
-      .has-winner .scene {
+      .has-open-safe .scene {
         display: block;
         grid-area: 1 / 1;
-        aspect-ratio: 1672 / 941;
         container-type: normal;
+        background: linear-gradient(#17110f, #100c0b);
       }
-      .has-winner .frame {
+      .has-open-safe .frame {
         display: block;
-        inset: 0;
+        position: relative;
+        inset: auto;
         width: 100%;
-        height: 100%;
+        height: auto;
+        padding: clamp(103px, 25vw, 210px) 0 24px;
         transform: none;
       }
-      .has-winner .artwork { position: absolute; aspect-ratio: auto; background-size: 100% 100%; }
-      .has-winner .artwork::after, .has-winner .keypad { display: none; }
+      .has-open-safe .artwork {
+        position: absolute;
+        inset: 0 0 auto;
+        height: clamp(146px, 32vw, 280px);
+        aspect-ratio: auto;
+      }
+      .has-open-safe .keypad { display: none; }
+      .has-open-safe .safe-opening {
+        position: relative;
+        inset: auto;
+        width: min(calc(100% - 40px), 555px);
+        height: auto;
+        margin-inline: auto;
+      }
+      .has-open-safe .safe-interior {
+        position: relative;
+        min-height: 222px;
+        border-width: 6px;
+        box-shadow: inset 0 0 16px 3px #000, 0 0 0 2px #3a2519, 0 0 0 4px #946443, 0 13px 22px #0009;
+      }
+      .safe-interior .result { padding: 20px 14px; }
+      .safe-interior .result h2 { font-size: clamp(22px, 5.8vw, 31px); }
+      .safe-interior .gift-card { width: clamp(75px, 24vw, 118px); }
     }
     @media (max-width: 620px) {
       .console { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
@@ -450,7 +490,7 @@
       .readout input:placeholder-shown::placeholder { color: GrayText; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .safe-door, .gift-card { transition: none; }
+      .safe-door, .gift-card, .safe-interior .result { transition: none; }
       .confetti { display: none; }
     }
   </style>
@@ -475,9 +515,9 @@
       <div class="scene">
         <div class="frame">
           <div class="artwork" aria-hidden="true"></div>
-          <div id="safe-opening" class="safe-opening" aria-hidden="true" hidden>
-            <div class="safe-interior"><div class="gift-card"></div></div>
-            <div class="safe-door"></div>
+          <div id="safe-opening" class="safe-opening" hidden>
+            <div id="safe-interior" class="safe-interior"></div>
+            <div class="safe-door" aria-hidden="true"></div>
           </div>
           <div class="keypad" role="group" aria-label="Vault keypad">
             <div class="readout">
@@ -505,6 +545,7 @@
       <div id="confetti" class="confetti" aria-hidden="true" hidden></div>
 
       <section id="result" class="result" aria-labelledby="result-title" hidden>
+        <div id="gift-card" class="gift-card" aria-hidden="true" hidden></div>
         <div>
           <h2 id="result-title" tabindex="-1"></h2>
           <p id="result-detail"></p>
@@ -539,7 +580,11 @@
       clear: [[0, 740, .07, 'sine', .19], [.07, 480, .12, 'sine', .18]],
       verify: [[0, 630, .085, 'sine', .2], [.09, 890, .12, 'triangle', .15]],
       wrong: [[0, 310, .22, 'triangle', .28, 94], [.19, 105, .13, 'triangle', .23, 66]],
-      draw: [[0, 392, .15, 'triangle', .27], [.15, 494, .18, 'triangle', .22], [.31, 587, .27, 'sine', .22], [.34, 1175, .2, 'sine', .1]],
+      draw: [
+        [0, 104, .23, 'triangle', .4, 49], [.19, 840, .12, 'triangle', .14, 370],
+        [.44, 392, .15, 'triangle', .27], [.59, 494, .18, 'triangle', .22],
+        [.75, 587, .27, 'sine', .22], [.78, 1175, .2, 'sine', .1]
+      ],
       winner: [
         [0, 104, .23, 'triangle', .4, 49], [.19, 840, .12, 'triangle', .14, 370],
         [.44, 523.25, .23, 'triangle', .28], [.59, 659.25, .23, 'triangle', .28],
@@ -746,10 +791,15 @@
       byId('result-title').focus();
     }
 
-    function celebrateWinner() {
-      form.classList.add('has-winner');
+    function openSafe() {
+      form.classList.add('has-open-safe');
+      byId('safe-interior').append(byId('result'));
       byId('safe-opening').hidden = false;
       requestAnimationFrame(() => requestAnimationFrame(() => form.classList.add('safe-open')));
+    }
+
+    function celebrateWinner() {
+      byId('gift-card').hidden = false;
       playSound('winner');
       if (reducedMotion.matches) return;
 
@@ -843,10 +893,12 @@
         const result = await request({employee_name: name, code: guess});
         switch (result.status) {
           case 'winner':
+            openSafe();
             celebrateWinner();
             finish('You won a $20 McDonald’s gift card!', `${name}, you were the first person to crack the safe.`, true);
             break;
           case 'solved':
+            openSafe();
             playSound('draw');
             finish('Good try!', drawEntry, true);
             break;
