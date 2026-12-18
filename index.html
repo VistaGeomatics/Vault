@@ -115,8 +115,8 @@ p{margin:0;line-height:1.2}
           </div>
           <div class="keypad" role="group" aria-label="Vault keypad">
             <div class="readout">
-              <label class="sr-only" for="vault-code">Vault code</label>
-              <input id="vault-code" type="password" inputmode="none" maxlength="12" placeholder="— — — — —"
+              <label class="sr-only" for="vault-code">4-digit vault code</label>
+              <input id="vault-code" type="password" inputmode="none" maxlength="4" minlength="4" placeholder="— — — —"
                 autocomplete="off" aria-describedby="status" required disabled>
             </div>
             <div class="key-grid">
@@ -144,7 +144,7 @@ p{margin:0;line-height:1.2}
           <h2 id="result-title" tabindex="-1"></h2>
           <p id="result-detail"></p>
         </div>
-        <a id="attendance" class="attendance" href="https://docs.google.com/forms/d/e/1FAIpQLSfGl58ppBAWPp0pVeBULq66dbLUjPfOzvF5jWfbQKcMSxL0dw/viewform?usp=header">Complete attendance</a>
+        <a id="attendance" class="attendance" href="https://docs.google.com/forms/d/e/1FAIpQLSewWHO2wXmpwUNob706OsFtq2-GR6IJJA0X9yZLv3iPAgoWDA/viewform?usp=header">Complete attendance</a>
       </section>
       <noscript>Enable JavaScript to enter the Vault.</noscript>
     </form>
@@ -321,12 +321,12 @@ p{margin:0;line-height:1.2}
       submit.disabled = !available || checking;
       retry.hidden = roundState !== 'unavailable';
       attempts.hidden = roundState !== 'open';
-      attempts.textContent = checking ? 'Checking…' : remaining === null ? `${maxAttempts} attempts per person`
-        : `${remaining} ${remaining === 1 ? 'attempt' : 'attempts'} left`;
+      attempts.textContent = '4-digit code · ' + (checking ? 'Checking…' : remaining === null ? `${maxAttempts} attempts per person`
+        : `${remaining} ${remaining === 1 ? 'attempt' : 'attempts'} left`);
     }
 
     function setCode(value) {
-      code.value = value.replace(/[^0-9]/g, '').slice(0, 12);
+      code.value = value.replace(/[^0-9]/g, '').slice(0, 4);
       code.classList.toggle('long-code', code.value.length > 7);
     }
 
@@ -391,7 +391,7 @@ p{margin:0;line-height:1.2}
           finish('Vault locked', 'You’ve used all your attempts for this round.');
           return false;
         }
-        if (!submitting) announce('Enter your code, then select Open.');
+        if (!submitting) announce('Enter your 4-digit code, then select Open.');
         return true;
       } catch {
         if (version === quotaVersion) announce('Couldn’t check your attempts. Select Open to try again.', 'error');
@@ -424,7 +424,7 @@ p{margin:0;line-height:1.2}
           return;
         }
         maxAttempts = 2;
-        announce('Name, code, then Open. Since you’re here.');
+        announce('Enter your name and 4-digit code, then select Open.');
         if (employeeName().length >= 2) await checkQuota(employeeName());
       } catch {
         roundState = 'unavailable';
@@ -484,7 +484,7 @@ p{margin:0;line-height:1.2}
       checking = roundState === 'open' && name.length >= 2;
       syncControls();
       if (checking) quotaTimer = setTimeout(() => void checkQuota(name), 300);
-      else if (roundState === 'open') announce('Name, code, then Open. Since you’re here.');
+      else if (roundState === 'open') announce('Enter your name and 4-digit code, then select Open.');
     });
     code.addEventListener('input', event => {
       setCode(code.value);
@@ -533,8 +533,8 @@ p{margin:0;line-height:1.2}
         employee.focus();
         return;
       }
-      if (!guess) {
-        announce('Enter your Vault code.', 'error');
+      if (!/^[0-9]{4}$/.test(guess)) {
+        announce('Enter all 4 digits to open the vault.', 'error');
         code.focus();
         return;
       }
